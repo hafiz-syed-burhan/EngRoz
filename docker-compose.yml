@@ -1,0 +1,23 @@
+services:
+  engroz:
+    build: .
+    image: engroz:latest
+    container_name: engroz_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/engroz.db
+      - ENGROZ_SECRET_KEY=${ENGROZ_SECRET_KEY:-change-this-in-production}
+    volumes:
+      - engroz_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  engroz_data:
+    driver: local

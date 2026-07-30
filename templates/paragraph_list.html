@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Paragraphs — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">the register</span>
+    <h1>Paragraph library</h1>
+    <p style="color:var(--ink-soft);">Topic aur difficulty ke hisaab se chuno, phir padhna ya practice karna shuru karo.</p>
+  </div>
+
+  <div class="filters-bar">
+    <select id="topicFilter">
+      <option value="">All topics</option>
+      <option value="daily_life">Daily life</option>
+      <option value="office">Office</option>
+      <option value="travel">Travel</option>
+      <option value="emotions">Emotions</option>
+      <option value="technology">Technology</option>
+    </select>
+    <select id="difficultyFilter">
+      <option value="">All difficulties</option>
+      <option value="beginner">Beginner</option>
+      <option value="intermediate">Intermediate</option>
+      <option value="advanced">Advanced</option>
+    </select>
+  </div>
+
+  <div class="paragraph-grid" id="paragraphGrid">
+    <p style="color:var(--ink-soft);">Loading paragraphs...</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+async function loadParagraphs() {
+  const grid = document.getElementById("paragraphGrid");
+  const topic = document.getElementById("topicFilter").value;
+  const difficulty = document.getElementById("difficultyFilter").value;
+
+  const params = new URLSearchParams();
+  if (topic) params.set("topic", topic);
+  if (difficulty) params.set("difficulty", difficulty);
+
+  try {
+    const list = await api(`/api/paragraphs?${params.toString()}`);
+    if (list.length === 0) {
+      grid.innerHTML = `<p style="color:var(--ink-soft);">Is filter ke saath koi paragraph nahi mila.</p>`;
+      return;
+    }
+    grid.innerHTML = list
+      .map(
+        (p) => `
+        <div class="register-card paragraph-card" onclick="window.location.href='/paragraphs/${p.id}'">
+          <span class="day-tab">DAY ${String(p.day_number).padStart(2, "0")}</span>
+          <span class="topic-label">${p.topic.replace("_", " ")}</span>
+          <h3 style="margin-top:8px;">Paragraph ${p.day_number}</h3>
+          <span class="difficulty-pill">${p.difficulty}</span>
+        </div>`
+      )
+      .join("");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+document.getElementById("topicFilter").addEventListener("change", loadParagraphs);
+document.getElementById("difficultyFilter").addEventListener("change", loadParagraphs);
+loadParagraphs();
+</script>
+{% endblock %}

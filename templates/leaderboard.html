@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">leaderboard</span>
+    <h1>Top streaks</h1>
+    <p style="color:var(--ink-soft);">Sabse lambi practice streaks — dosto ke sath compete karo.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:60px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid var(--line);">
+          <th style="padding:10px;">#</th>
+          <th style="padding:10px;">Learner</th>
+          <th style="padding:10px;">Best streak</th>
+          <th style="padding:10px;">Total minutes</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody">
+        <tr><td colspan="4" style="padding:14px;color:var(--ink-soft);">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+async function loadLeaderboard() {
+  const body = document.getElementById("leaderboardBody");
+  try {
+    const list = await api("/api/progress/leaderboard");
+    if (list.length === 0) {
+      body.innerHTML = `<tr><td colspan="4" style="padding:14px;color:var(--ink-soft);">Abhi tak koi streak data nahi hai.</td></tr>`;
+      return;
+    }
+    body.innerHTML = list
+      .map(
+        (entry, i) => `
+        <tr style="border-bottom:1px solid var(--line);${entry.is_you ? "background:var(--accent-soft);" : ""}">
+          <td style="padding:10px;" class="mono">${i + 1}</td>
+          <td style="padding:10px;">${entry.display_name}${entry.is_you ? " (You)" : ""}</td>
+          <td style="padding:10px;" class="mono">${entry.best_streak_days} days</td>
+          <td style="padding:10px;" class="mono">${entry.total_minutes} min</td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+loadLeaderboard();
+</script>
+{% endblock %}

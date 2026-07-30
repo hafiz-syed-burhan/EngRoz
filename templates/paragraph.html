@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Paragraph — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head" id="paragraphHead">
+    <span class="topic-label">loading...</span>
+  </div>
+
+  <div class="paragraph-detail-grid">
+    <div class="register-card paragraph-text-block">
+      <h4>Roman Urdu</h4>
+      <div class="body-text" id="ruText">—</div>
+    </div>
+    <div class="register-card paragraph-text-block">
+      <h4>English</h4>
+      <div class="body-text" id="enText">—</div>
+    </div>
+  </div>
+
+  <div class="card hard-words-box" id="hardWordsBox">
+    <h3>Mushkil lafz</h3>
+    <div id="wordChips"></div>
+  </div>
+
+  <div class="detail-actions">
+    <button class="btn btn-primary" id="translateBtn">✍️ Translate practice (khud translate karo)</button>
+    <button class="btn btn-ghost" id="startTypingBtn">⌨️ Typing practice</button>
+    <button class="btn btn-ghost" id="pronounceBtn">🔊 Pronunciation practice</button>
+    <button class="btn btn-ghost" id="markReadBtn">✓ Reading complete mark karo</button>
+    <button class="btn btn-ghost" id="bookmarkBtn">🔖 Bookmark</button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const PARAGRAPH_ID = {{ paragraph_id }};
+
+async function loadParagraph() {
+  try {
+    const p = await api(`/api/paragraphs/${PARAGRAPH_ID}`);
+    document.getElementById("paragraphHead").innerHTML = `
+      <span class="topic-label">${p.topic.replace("_", " ")} · day ${String(p.day_number).padStart(2, "0")}</span>
+      <h1>Paragraph ${p.day_number}</h1>
+      <span class="difficulty-pill">${p.difficulty}</span>
+    `;
+    document.getElementById("ruText").textContent = p.roman_urdu_text;
+    document.getElementById("enText").textContent = p.english_text;
+    document.getElementById("wordChips").innerHTML = p.hard_words.length
+      ? p.hard_words.map((w) => `<span class="word-chip"><span class="w">${w.word}</span><span class="m">${w.roman_urdu_meaning}</span></span>`).join("")
+      : `<p style="color:var(--ink-soft);font-size:0.9rem;">Is paragraph ke liye koi hard word list nahi ki gayi.</p>`;
+
+    const bookmarkBtn = document.getElementById("bookmarkBtn");
+    bookmarkBtn.textContent = p.is_bookmarked ? "🔖 Bookmarked" : "🔖 Bookmark";
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+document.getElementById("translateBtn").addEventListener("click", () => {
+  window.location.href = `/translate/${PARAGRAPH_ID}`;
+});
+
+document.getElementById("startTypingBtn").addEventListener("click", () => {
+  window.location.href = `/practice/${PARAGRAPH_ID}`;
+});
+
+document.getElementById("pronounceBtn").addEventListener("click", () => {
+  window.location.href = `/pronounce/${PARAGRAPH_ID}`;
+});
+
+document.getElementById("markReadBtn").addEventListener("click", async () => {
+  if (!isLoggedIn()) {
+    window.location.href = "/login";
+    return;
+  }
+  try {
+    await api("/api/progress/log", {
+      method: "POST",
+      body: JSON.stringify({ paragraph_id: PARAGRAPH_ID, mode: "reading", minutes_spent: 5 }),
+    });
+    toast("Reading session logged — streak updated!");
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+document.getElementById("bookmarkBtn").addEventListener("click", async () => {
+  if (!isLoggedIn()) {
+    window.location.href = "/login";
+    return;
+  }
+  try {
+    await api(`/api/paragraphs/${PARAGRAPH_ID}/bookmark`, { method: "POST" });
+    loadParagraph();
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+loadParagraph();
+</script>
+{% endblock %}

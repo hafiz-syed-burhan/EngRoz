@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pronunciation Practice — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">pronunciation practice</span>
+    <h1>Listen, then say it</h1>
+    <p style="color:var(--ink-soft);">Pehle sun lo sahi pronunciation, phir khud bol kar dekho.</p>
+  </div>
+
+  <div class="practice-target" id="targetText">Loading...</div>
+
+  <div class="detail-actions">
+    <button class="btn btn-primary" id="listenBtn">🔊 Sunno (listen)</button>
+    <button class="btn btn-ghost" id="speakBtn">🎤 Ab bolo</button>
+    <span id="speakStatus" style="font-size:0.85rem;color:var(--ink-soft);align-self:center;"></span>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;margin-top:20px;">
+    <div class="panel-title">
+      <h3>Result</h3>
+      <span class="mono" id="matchScore" style="font-size:1.5rem;color:var(--accent);"></span>
+    </div>
+    <p style="color:var(--ink-soft);font-size:0.9rem;">Tumne jo bola, wo yahan dikh raha hai:</p>
+    <p id="heardText" style="font-family:var(--font-display);font-size:1.05rem;"></p>
+  </div>
+
+  <div class="detail-actions" style="margin-top:20px;">
+    <a class="btn btn-ghost" id="backLink" href="#">← Paragraph par wapas jao</a>
+  </div>
+
+  <p style="color:var(--ink-soft);font-size:0.8rem;margin-top:16px;">
+    Note: listen aur speak dono Chrome/Edge mein sabse behtar kaam karte hain, aur internet chahiye hota hai.
+  </p>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pronunciation.js"></script>
+{% endblock %}

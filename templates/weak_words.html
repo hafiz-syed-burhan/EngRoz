@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Weak Words — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">weak words tracker</span>
+    <h1>Words you keep missing</h1>
+    <p style="color:var(--ink-soft);">Ye words tumne translate practice mein baar baar galat kiye ya miss kiye — inhi par focus karo.</p>
+  </div>
+
+  <div class="words-grid" id="weakWordsGrid">
+    <p style="color:var(--ink-soft);">Loading...</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+requireAuthOrRedirect();
+
+async function loadWeakWords() {
+  const grid = document.getElementById("weakWordsGrid");
+  try {
+    const list = await api("/api/progress/weak-words");
+    if (list.length === 0) {
+      grid.innerHTML = `<p style="color:var(--ink-soft);">Abhi tak koi weak word track nahi hua — translate practice karte raho, jo words baar baar miss honge wo yahan dikhne lagenge.</p>`;
+      return;
+    }
+    grid.innerHTML = list
+      .map(
+        (w) => `
+        <div class="word-chip" style="display:flex;">
+          <span class="w">${w.word}</span>
+          <span class="m">${w.mistake_count}x miss hua</span>
+        </div>`
+      )
+      .join("");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+loadWeakWords();
+</script>
+{% endblock %}

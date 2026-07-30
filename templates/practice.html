@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Practice — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">typing practice</span>
+    <h1>Type it out</h1>
+    <p style="color:var(--ink-soft);">English text ko neeche box mein type karo. Accuracy live update hoti rahegi.</p>
+  </div>
+
+  <div class="practice-target" id="targetText">Loading...</div>
+
+  <textarea id="typingInput" placeholder="Yahan type karna shuru karo..." autocomplete="off" spellcheck="false"></textarea>
+
+  <div class="practice-metrics">
+    <div>Accuracy <span id="metricAccuracy" class="mono">0%</span></div>
+    <div>Words typed <span id="metricWords" class="mono">0</span></div>
+    <div>Time <span id="metricTime" class="mono">0:00</span></div>
+  </div>
+
+  <div class="detail-actions">
+    <button class="btn btn-primary" id="finishBtn" disabled>Finish &amp; save session</button>
+    <a class="btn btn-ghost" id="backLink" href="#">← Paragraph par wapas jao</a>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/practice.js"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Translate Practice — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">translate practice</span>
+    <h1>Translate it yourself</h1>
+    <p style="color:var(--ink-soft);">Neeche Roman Urdu paragraph padho, phir apni samajh se English mein translate karke likho. Submit karne ke baad tumhari galtiyan highlight ho jayengi.</p>
+  </div>
+
+  <div class="register-card paragraph-text-block" style="margin-bottom:20px;">
+    <h4>Roman Urdu</h4>
+    <div class="body-text" id="ruText">Loading...</div>
+  </div>
+
+  <div class="card" id="inputStage">
+    <h3 style="margin-bottom:12px;">Apna translation likho</h3>
+    <textarea id="translationInput" placeholder="Apni English translation yahan type karo... (ya niche 🎤 se bol kar likho)" style="width:100%;min-height:140px;padding:16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:1rem;resize:vertical;"></textarea>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="checkBtn">Check my translation</button>
+      <button class="btn btn-ghost" id="micBtn" type="button">🎤 Voice se likho</button>
+      <span id="micStatus" style="font-size:0.85rem;color:var(--ink-soft);align-self:center;"></span>
+    </div>
+  </div>
+
+  <div class="card" id="resultStage" style="display:none;margin-top:20px;">
+    <div class="panel-title">
+      <h3>Result</h3>
+      <span class="stat-value accent mono" id="accuracyValue" style="font-size:1.4rem;">—</span>
+    </div>
+
+    <h4 style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:8px;">Word-by-word check</h4>
+    <div class="practice-target" id="diffDisplay" style="font-size:1.05rem;"></div>
+
+    <div style="margin:18px 0;font-size:0.82rem;color:var(--ink-soft);">
+      <span style="color:var(--success);">■</span> correct &nbsp;
+      <span style="color:var(--danger);">■</span> galat / miss hua &nbsp;
+      <span style="color:var(--accent);">■</span> extra likha hua
+    </div>
+
+    <h4 style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:8px;">Official translation</h4>
+    <div class="body-text" id="officialText" style="font-family:var(--font-display);font-size:1.05rem;"></div>
+
+    <div class="detail-actions">
+      <button class="btn btn-ghost" id="tryAgainBtn">Try again</button>
+      <a class="btn btn-ghost" id="backLink" href="#">← Paragraph par wapas jao</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/translate.js"></script>
+{% endblock %}

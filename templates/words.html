@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Vocabulary — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">glossary</span>
+    <h1>Vocabulary</h1>
+    <p style="color:var(--ink-soft);">Har paragraph ke mushkil lafz ek jagah — search karke dhoondo.</p>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Lafz ya meaning search karo..." />
+  </div>
+
+  <div class="words-grid" id="wordsGrid">
+    <p style="color:var(--ink-soft);">Loading...</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+let searchTimer = null;
+
+async function loadWords(search = "") {
+  const grid = document.getElementById("wordsGrid");
+  try {
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    const list = await api(`/api/words?${params.toString()}`);
+    if (list.length === 0) {
+      grid.innerHTML = `<p style="color:var(--ink-soft);">Koi lafz nahi mila.</p>`;
+      return;
+    }
+    grid.innerHTML = list
+      .map((w) => `<div class="word-chip" style="display:flex;"><span class="w">${w.word}</span><span class="m">${w.roman_urdu_meaning}</span></div>`)
+      .join("");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  clearTimeout(searchTimer);
+  const value = e.target.value.trim();
+  searchTimer = setTimeout(() => loadWords(value), 250);
+});
+
+loadWords();
+</script>
+{% endblock %}

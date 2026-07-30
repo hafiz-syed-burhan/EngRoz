@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EngRoz{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="topic-label">your progress</span>
+    <h1 id="greeting">Dashboard</h1>
+    <p style="color:var(--ink-soft);" id="streakLine">Loading your streak...</p>
+  </div>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="stat-label">Total minutes</div>
+      <div class="stat-value accent mono" id="statMinutes">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Paragraphs done</div>
+      <div class="stat-value mono" id="statParagraphs">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Words learned</div>
+      <div class="stat-value mono" id="statWords">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Typing accuracy</div>
+      <div class="stat-value mono" id="statAccuracy">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Current streak</div>
+      <div class="stat-value accent mono" id="statStreak">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Best streak</div>
+      <div class="stat-value mono" id="statBestStreak">—</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="card">
+      <div class="panel-title">
+        <h3>Last 7 days</h3>
+        <button class="btn btn-ghost" id="exportBtn">⬇ Export report</button>
+      </div>
+      <svg id="weeklyChart" viewBox="0 0 560 220" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="card">
+      <div class="panel-title">
+        <h3>Badges</h3>
+      </div>
+      <div class="badges-list" id="badgesList">
+        <p style="color:var(--ink-soft);font-size:0.88rem;">Loading badges...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:60px;">
+    <div class="panel-title"><h3>Continue learning</h3></div>
+    <a href="/paragraphs" class="btn btn-primary">Browse paragraphs →</a>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

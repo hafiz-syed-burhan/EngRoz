@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Sign up — EngRoz{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card">
+    <h2>Create your account</h2>
+    <p style="color:var(--ink-soft);font-size:0.92rem;margin-top:-8px;">Aaj se apni daily streak shuru karo.</p>
+    <div class="form-error" id="formError"></div>
+    <form id="registerForm">
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" required minlength="2" />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required minlength="6" autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label for="dailyGoal">Daily goal (minutes)</label>
+        <input type="number" id="dailyGoal" value="30" min="5" max="240" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Sign up</button>
+    </form>
+    <p class="form-note">Pehle se account hai? <a href="/login" style="color:var(--accent);">Login karo</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errorBox = document.getElementById("formError");
+  const submitBtn = document.getElementById("submitBtn");
+  errorBox.style.display = "none";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Creating account...";
+
+  try {
+    const data = await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        full_name: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+        daily_goal_minutes: parseInt(document.getElementById("dailyGoal").value, 10) || 30,
+      }),
+    });
+    setSession(data.access_token, data.user);
+    window.location.href = "/dashboard";
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.style.display = "block";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Sign up";
+  }
+});
+</script>
+{% endblock %}
